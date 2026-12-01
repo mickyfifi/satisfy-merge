@@ -188,7 +188,6 @@ const sketch = (p) => {
         const iTag = document.createElement("i");
         iTag.className = "material-icons";
         iTag.textContent = control.materialIcon;
-        iTag.style.fontSize = "30px";
         button.appendChild(iTag);
       } else {
         button.textContent = control.icon;
@@ -215,7 +214,6 @@ const sketch = (p) => {
     canvas = p.createCanvas(canvas_width, canvas_height);
     canvas.parent(stage);
     p.frameRate(60);
-    resizeCanvasToFit();
 
     rectCanvas = getRectOfCanvas();
 
@@ -265,8 +263,9 @@ const sketch = (p) => {
 
   }
 
-  p.windowResized = resizeCanvasToFit;
+  // p.windowResized = resizeCanvasToFit;
 
+  /*
   function resizeCanvasToFit() {
     if (!stage) return;
 
@@ -275,8 +274,8 @@ const sketch = (p) => {
     const scaleFactor = Math.min(1, widthScale, heightScale);
 
     stage.style.transform = `scale(${scaleFactor})`;
-  
   }
+  */
 
   p.mousePressed = (event) => {
     if (document.querySelector(".options, .input-popup-overlay")) return;
