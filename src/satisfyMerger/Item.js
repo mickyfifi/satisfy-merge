@@ -15,7 +15,7 @@ export default class Item {
 
   constructor(x, y, level = 1, image = null, color = [100, 180, 255], imageMode = "crop") {
     this.level = level;
-    this.r = 45 + (level - 1) * 20;
+    this.r = 20 + (level - 1) * 8;
     this.image = image;
     this.color = color;
     this.imageMode = imageMode === "fit" ? "fit" : "crop";

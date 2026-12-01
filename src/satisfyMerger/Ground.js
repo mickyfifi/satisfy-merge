@@ -6,9 +6,9 @@ export default class Ground {
     this.engine = globals.engine;
     this.options = {
       x: getP5().width / 2,
-      y: 900,
-      radius: 450,
-      thickness: 18,
+      y: 150,
+      radius: 135,
+      thickness: 7,
       segments: 96,
       gapFraction: 0.1,
       ...options,

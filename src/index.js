@@ -15,8 +15,8 @@ import { createOptionsDiv, loadAssets } from './optionsLevel.js';
 // Keep p5 from treating bundled library symbols as sketch declarations.
 p5.disableSketchChecker = true;
 
-const CANVAS_WIDTH = 1080;
-const CANVAS_HEIGHT = 1920;
+let canvas_width = 1080;
+let canvas_height = 1920;
 
 let canvas, rectCanvas, stage;
 let engine, ground;
@@ -173,9 +173,9 @@ const sketch = (p) => {
     const controls = [
       { label: "Settings", materialIcon: "settings", action: toggleOptions },
       { label: "Levels", materialIcon: "tune", action: startRain },
-      { label: "Play", icon: "+", materialIcon: "play_arrow",  action: () => createLevelOneItem(CANVAS_WIDTH / 2, 100), primary: true },
-      { label: "Stop rain", icon: "Ⅱ", action: () => { isRaining = false; } },
-      { label: "Set level limit", icon: "↟", action: setLevelLimit }
+      { label: "Play", icon: "+", materialIcon: "play_arrow",  action: () => createLevelOneItem(canvas_width / 2, 100), primary: true },
+      { label: "Stop rain", materialIcon: "play_arrow", action: () => { isRaining = false; } },
+      { label: "Set level limit", materialIcon: "play_arrow", action: setLevelLimit }
     ];
 
     for (const control of controls) {
@@ -188,7 +188,7 @@ const sketch = (p) => {
         const iTag = document.createElement("i");
         iTag.className = "material-icons";
         iTag.textContent = control.materialIcon;
-        iTag.style.fontSize = "40px";
+        iTag.style.fontSize = "30px";
         button.appendChild(iTag);
       } else {
         button.textContent = control.icon;
@@ -201,18 +201,26 @@ const sketch = (p) => {
   }
 
   p.setup = async () => {
+
+    const maxScreenSize = getMaxScreenSize();
+    canvas_width = maxScreenSize.width;
+    canvas_height = maxScreenSize.height;
+
     stage = document.createElement("div");
     stage.className = "canvas-stage";
-    stage.style.width = `${CANVAS_WIDTH}px`;
-    stage.style.height = `${CANVAS_HEIGHT}px`;
+    stage.style.width = `${canvas_width}px`;
+    stage.style.height = `${canvas_height}px`;
     document.body.appendChild(stage);
 
-    canvas = p.createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
+    canvas = p.createCanvas(canvas_width, canvas_height);
     canvas.parent(stage);
     p.frameRate(60);
     resizeCanvasToFit();
 
     rectCanvas = getRectOfCanvas();
+
+    console.log(getMaxScreenSize());
+    console.log(`Inner width: ${window.innerWidth}, Inner height: ${window.innerHeight}`);
 
     globals.assetManager = new AssetManager();
     await loadAssets();
@@ -220,7 +228,7 @@ const sketch = (p) => {
     engine = Matter.Engine.create();
     engine.gravity.y = 0.85;
     globals.engine = engine;
-    ground = new Ground({ x: CANVAS_WIDTH / 2, y: 900 });
+    ground = new Ground({ x: canvas_width / 2, y: canvas_height / 2 });
     createBottomNav();
 
     // Detect circle collisions
@@ -262,8 +270,8 @@ const sketch = (p) => {
   function resizeCanvasToFit() {
     if (!stage) return;
 
-    const widthScale = p.windowWidth / CANVAS_WIDTH;
-    const heightScale = p.windowHeight / CANVAS_HEIGHT;
+    const widthScale = p.windowWidth / canvas_width;
+    const heightScale = p.windowHeight / canvas_height;
     const scaleFactor = Math.min(1, widthScale, heightScale);
 
     stage.style.transform = `scale(${scaleFactor})`;
@@ -333,7 +341,7 @@ const sketch = (p) => {
       rainElapsed += p.deltaTime * engine.timing.timeScale;
     }
     if (isRaining && rainElapsed >= rainInterval) {
-      createLevelOneItem(CANVAS_WIDTH / 2, -50);
+      createLevelOneItem(canvas_width / 2, -50);
       rainElapsed -= rainInterval;
     }
 
@@ -421,6 +429,38 @@ const sketch = (p) => {
 
     pendingMerges = [];
   }
+
+  function isMobileScreen() {
+    return window.innerWidth < window.innerHeight;
+  }
+
+  function getMaxScreenSize() {
+    const windowWidth = window.innerWidth;
+    const windowHeight = window.innerHeight;
+
+    if (isMobileScreen()) {
+      return {
+        width: windowWidth,
+        height: windowHeight,
+      }
+    }
+
+    const aspectRatio = 9 / 16;
+
+    let width = windowWidth;
+    let height = width / aspectRatio;
+
+    if (height > windowHeight) {
+        height = windowHeight;
+        width = height * aspectRatio;
+    }
+
+    return {
+        width: Math.floor(width),
+        height: Math.floor(height)
+    };
+  }
+
 };
 
 const app = new p5(sketch);
