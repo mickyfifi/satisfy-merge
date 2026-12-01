@@ -26,12 +26,74 @@ body {
 }
 
 .canvas-stage {
+  position: relative;
   align-self: flex-start;
   transform-origin: top left;
 }
 
 .canvas-stage canvas {
   display: block;
+}
+
+.bottom-nav {
+  position: fixed;
+  z-index: 2;
+  right: 0;
+  bottom: 0px;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  width: 100%;
+  min-height: 112px;
+  padding: 10px 24px;
+  box-sizing: border-box;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 30px 30px 0px 0px;
+  background: rgb(25 28 34 / 88%);
+  box-shadow: 0 12px 36px rgb(0 0 0 / 35%);
+  backdrop-filter: blur(14px);
+}
+
+.bottom-nav-button {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: #e7eaf0;
+  font: 600 38px/1 Arial, sans-serif;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.bottom-nav-button:hover {
+  transform: translateY(-3px);
+  background: rgb(255 255 255 / 10%);
+}
+
+.bottom-nav-button:focus-visible {
+  outline: 3px solid #a9c5ff;
+  outline-offset: 3px;
+}
+
+.bottom-nav-primary {
+  width: 94px;
+  height: 94px;
+  border: 6px solid #1b1b1b;
+  border-radius: 50%;
+  background: #8daeff;
+  color: #111827;
+  font-size: 58px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 30%);
+}
+
+.bottom-nav-primary:hover {
+  background: #b2c8ff;
 }
 
 span {
@@ -44,23 +106,21 @@ span {
   left: 0%;
   transform: translate(0%, -50%);
   background-color: white;
-  width: min(1080px, 100vw);
-  max-height: 100vh;
+  width: 400px;
+  height: 300px;
   overflow-y: auto;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  font-size: 40px;
+  font-size: 10px;
   box-sizing: border-box;
-  padding: 80px 100px;
+  padding: 10px 10x;
 }
 
 .options button {
-  font-size: 40px;
-  padding: 10px 20px;
-  margin: 10px;
-  margin-bottom: 50px;
+  font-size: 10px;
+
 }
 
 .options h2 {
@@ -68,15 +128,15 @@ span {
 }
 
 .option input {
-  font-size: 40px;
+  font-size: 20px;
   border: 0px;
   min-width: 0;
 }
 
 .options input[type="text"] {
-  font-size: 44px;
+  font-size: 20px;
   width: 100%;
-  min-height: 72px;
+  min-height: 20px;
   padding: 8px;
   box-sizing: border-box;
 }
@@ -97,7 +157,7 @@ span {
   grid-template-rows: repeat(5, minmax(64px, auto));
   gap: 12px;
   width: 100%;
-  font-size: 40px;
+  font-size: 20px;
   box-sizing: border-box;
   border: 1px solid black;
   padding: 16px;
@@ -133,7 +193,7 @@ span {
 }
 
 .option button {
-  font-size: 30px;
+  font-size: 10px;
   padding: 10px 20px;
   height: 100%;
 }
@@ -321,11 +381,10 @@ span {
 }
 
 .input-popup-actions button {
-  min-height: 44px;
   padding: 10px 18px;
   border: 0;
   border-radius: 8px;
-  font-size: 16px;
+  font-size: 10px;
   cursor: pointer;
 }
 

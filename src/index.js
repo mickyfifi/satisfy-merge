@@ -1,4 +1,5 @@
 import './styles.css';
+import 'material-icons/iconfont/material-icons.css';
 import p5 from "p5";
 import Matter from "matter-js";
 import { globals } from "globals";
@@ -9,7 +10,7 @@ import Ground from "./satisfyMerger/Ground.js";
 import Item from "./satisfyMerger/Item.js";
 import AssetManager from "toolkit/system/AssetManager.js";
 import { getAssetManager } from './globals.js';
-import { createOptionsDiv, loadAssets } from './options.js';
+import { createOptionsDiv, loadAssets } from './optionsLevel.js';
 
 // Keep p5 from treating bundled library symbols as sketch declarations.
 p5.disableSketchChecker = true;
@@ -136,9 +137,74 @@ const sketch = (p) => {
     items.push(new Item(x, y, level, image, color, imageMode));
   }
 
+  function toggleOptions() {
+    const existingOptions = document.querySelector(".options");
+    if (existingOptions) {
+      existingOptions.remove();
+      return;
+    }
+
+    document.body.appendChild(createOptionsDiv());
+  }
+
+  function startRain() {
+    isRaining = true;
+    rainElapsed = rainInterval;
+  }
+
+  async function setLevelLimit() {
+    const limit = await showInputPopup({ title: "Level limit" });
+    if (!limit) return;
+
+    const levelLimit = Number.parseInt(limit, 10);
+    if (!Number.isNaN(levelLimit)) {
+      localStorage.setItem("levelLimit", levelLimit);
+      console.log(`Level limit set to ${levelLimit}`);
+    } else {
+      console.error("Invalid level limit");
+    }
+  }
+
+  function createBottomNav() {
+    const nav = document.createElement("nav");
+    nav.className = "bottom-nav";
+    nav.setAttribute("aria-label", "Game controls");
+
+    const controls = [
+      { label: "Settings", materialIcon: "settings", action: toggleOptions },
+      { label: "Levels", materialIcon: "tune", action: startRain },
+      { label: "Play", icon: "+", materialIcon: "play_arrow",  action: () => createLevelOneItem(CANVAS_WIDTH / 2, 100), primary: true },
+      { label: "Stop rain", icon: "Ⅱ", action: () => { isRaining = false; } },
+      { label: "Set level limit", icon: "↟", action: setLevelLimit }
+    ];
+
+    for (const control of controls) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = control.primary ? "bottom-nav-button bottom-nav-primary" : "bottom-nav-button";
+      button.setAttribute("aria-label", control.label);
+      button.title = control.label;
+      if ("materialIcon" in control) {
+        const iTag = document.createElement("i");
+        iTag.className = "material-icons";
+        iTag.textContent = control.materialIcon;
+        iTag.style.fontSize = "40px";
+        button.appendChild(iTag);
+      } else {
+        button.textContent = control.icon;
+      }
+      button.addEventListener("click", control.action);
+      nav.appendChild(button);
+    }
+
+    stage.appendChild(nav);
+  }
+
   p.setup = async () => {
     stage = document.createElement("div");
     stage.className = "canvas-stage";
+    stage.style.width = `${CANVAS_WIDTH}px`;
+    stage.style.height = `${CANVAS_HEIGHT}px`;
     document.body.appendChild(stage);
 
     canvas = p.createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
@@ -155,6 +221,7 @@ const sketch = (p) => {
     engine.gravity.y = 0.85;
     globals.engine = engine;
     ground = new Ground({ x: CANVAS_WIDTH / 2, y: 900 });
+    createBottomNav();
 
     // Detect circle collisions
     Matter.Events.on(engine, "collisionStart", (event) => {
@@ -205,10 +272,18 @@ const sketch = (p) => {
 
   p.mousePressed = (event) => {
     if (document.querySelector(".options, .input-popup-overlay")) return;
+    if (!Number.isFinite(event?.clientX) || !Number.isFinite(event?.clientY)) return;
+
+    const nav = stage.querySelector(".bottom-nav");
+    const navBounds = nav?.getBoundingClientRect();
+    if (
+      navBounds &&
+      event.clientX >= navBounds.left && event.clientX <= navBounds.right &&
+      event.clientY >= navBounds.top && event.clientY <= navBounds.bottom
+    ) return;
 
     const bounds = canvas.elt.getBoundingClientRect();
     if (
-      !Number.isFinite(event?.clientX) || !Number.isFinite(event?.clientY) ||
       !bounds.width || !bounds.height ||
       event.clientX < bounds.left || event.clientX > bounds.right ||
       event.clientY < bounds.top || event.clientY > bounds.bottom
@@ -240,26 +315,11 @@ const sketch = (p) => {
     }
 
     if (p.key === 'o' || p.key === 'O') {
-      if (document.querySelector(".options")) {
-        document.querySelector(".options").remove();
-        return;
-      }
-
-      const optionsDiv = createOptionsDiv();
-      document.body.appendChild(optionsDiv);
+      toggleOptions();
     }
 
     if (p.key === 'l' || p.key === 'L') {
-      const limit = await showInputPopup({ title: "Level limit" });
-      if (limit) {
-        const levelLimit = parseInt(limit);
-        if (!isNaN(levelLimit)) {
-          localStorage.setItem("levelLimit", levelLimit);
-          console.log(`Level limit set to ${levelLimit}`);
-        } else {
-          console.error("Invalid level limit");
-        }
-      }
+      await setLevelLimit();
     }
 
   }
