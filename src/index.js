@@ -171,7 +171,7 @@ const sketch = (p) => {
     const controls = [
       { label: "Settings", materialIcon: "settings", action: toggleOptions },
       { label: "Levels", materialIcon: "tune", action: toggleOptions },
-      { label: "Play", icon: "+", materialIcon: "play_arrow",  action: () => createLevelOneItem(canvas_width / 2, 100), primary: true },
+      { label: "Play", icon: "+", materialIcon: "play_arrow",  action: startRain, primary: true },
       { label: "Stop rain", materialIcon: "play_arrow", action: () => { isRaining = false; } },
       { label: "Set level limit", materialIcon: "play_arrow", action: setLevelLimit }
     ];

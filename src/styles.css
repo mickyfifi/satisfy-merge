@@ -8,12 +8,124 @@
   src: url("./assets/fonts/radlush-medium.ttf");
 }
 
+/* BUTTON TEMPLATES */
+
+.button-19 {
+  appearance: button;
+  background-color: #1899D6;
+  border: solid transparent;
+  border-radius: 4px;
+  border-width: 0 0 4px;
+  box-sizing: border-box;
+  color: #FFFFFF;
+  cursor: pointer;
+  display: inline-block;
+  font-family: din-round,sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  line-height: 20px;
+  margin: 0;
+  outline: none;
+  overflow: visible;
+  padding: 13px 16px;
+  text-align: center;
+  text-transform: uppercase;
+  touch-action: manipulation;
+  transform: translateZ(0);
+  transition: filter .2s;
+  user-select: none;
+  -webkit-user-select: none;
+  vertical-align: middle;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.button-19:after {
+  background-clip: padding-box;
+  background-color: #1CB0F6;
+  border: solid transparent;
+  border-radius: 4px;
+  border-width: 0 0 4px;
+  bottom: -4px;
+  content: "";
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: -1;
+}
+
+.button-19,
+.button-19:focus {
+  user-select: auto;
+}
+
+.button-19:hover:not(:disabled) {
+  filter: brightness(1.1);
+  -webkit-filter: brightness(1.1);
+}
+
+.button-19:disabled {
+  cursor: auto;
+}
+
+.button-19:active {
+  border-width: 4px 0 0;
+  background: none;
+}
+
+/* CSS */
+.button-40 {
+  background-color: #111827;
+  border: 1px solid transparent;
+  border-radius: .75rem;
+  box-sizing: border-box;
+  color: #FFFFFF;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font-family: "Inter var",ui-sans-serif,system-ui,-apple-system,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  padding: .75rem 1.2rem;
+  text-align: center;
+  text-decoration: none #6B7280 solid;
+  text-decoration-thickness: auto;
+  transition-duration: .2s;
+  transition-property: background-color,border-color,color,fill,stroke;
+  transition-timing-function: cubic-bezier(.4, 0, 0.2, 1);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  width: auto;
+}
+
+.button-40:hover {
+  background-color: #374151;
+}
+
+.button-40:focus {
+  box-shadow: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .button-40 {
+    padding: .75rem 1.5rem;
+  }
+}
+
+/* END BUTTON TEMPLATES */
+
 html,
 body {
     width: 100%;
     height: 100%;
     max-height: 100%;
     overflow: hidden;
+    font-family: "radlush-medium", Arial, sans-serif;
 }
 
 body {
@@ -45,7 +157,6 @@ body {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
   width: 100%;
-  min-height: 72px;
   padding: 6px 12px;
   box-sizing: border-box;
   border: 1px solid rgb(255 255 255 / 14%);
@@ -58,8 +169,8 @@ body {
   display: grid;
   place-items: center;
   justify-self: center;
-  width: 52px;
-  height: 52px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
   border-radius: 16px;
@@ -89,12 +200,12 @@ body {
 }
 
 .bottom-nav-button .material-icons {
-  font-size: 30px;
+  font-size: 20px;
 }
 
 .bottom-nav-primary {
-  width: 68px;
-  height: 68px;
+  width: 44px;
+  height: 44px;
   border: 5px solid #1b1b1b;
   border-radius: 50%;
   background: #8daeff;
@@ -104,7 +215,7 @@ body {
 }
 
 .bottom-nav-primary .material-icons {
-  font-size: 36px;
+  font-size: 20px;
 }
 
 span {
@@ -113,20 +224,24 @@ span {
 
 .options {
   position: fixed;
-  top: 50%;
-  left: 0%;
-  transform: translate(0%, -50%);
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -40%);
   background-color: white;
-  width: 100%;
-  height: 300px;
+  width: calc(100% - 40px);
+  height: 450px;
+  box-sizing: border-box;
   overflow-y: auto;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  font-size: 10px;
   box-sizing: border-box;
   padding: 10px 10x;
+  border: 1px solid black;
+  border-radius: 10px;
+  padding: 10px 10px;
+  box-shadow: rgba(255, 255, 255, 0.2) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.9) 0px 0px 0px 1px;
 }
 
 .options button {
@@ -136,6 +251,17 @@ span {
 
 .options h2 {
   margin: 20px;
+  font-size: 28px;
+}
+
+.options .editor-field {
+  width: 100%;
+  max-height: 800px;
+  box-sizing: border-box;
+  display: grid;
+  column-gap: 8px;
+  grid-template-columns: 1fr 2fr;
+  grid-template-rows: 1fr;
 }
 
 .option input {
@@ -152,17 +278,32 @@ span {
   box-sizing: border-box;
 }
 
-.option-list {
+.level-list-container {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  justify-content: top;
   overflow-y: auto;
-  max-height: 800px;
   box-sizing: border-box;
-  padding: 20px 0px;
+  gap: 6px;
+  /* border: 2px solid rgba(0, 0, 0, 0.378); */
+
 }
 
-.option {
+.level-list-container > button.add {
+  width: 100%;
+  background-color: #4d80ff;
+  border-radius: 6px;
+}
+
+.level-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* .option {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: repeat(5, minmax(64px, auto));
@@ -336,7 +477,7 @@ span {
 .option .custom-dropdown-option:hover,
 .option .custom-dropdown-option[aria-selected="true"] {
   background: #414b61;
-}
+} */
 
 .input-popup-overlay {
   position: fixed;

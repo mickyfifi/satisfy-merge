@@ -5,77 +5,105 @@ export function createOptionsDiv() {
   optionsDiv.classList.add("options");
   optionsDiv.appendChild(document.createElement("h2")).textContent = "Levels";
 
-  const optionListDiv = document.createElement("div");
-  optionListDiv.classList.add("option-list");
+  const editorFieldDiv = document.createElement("div");
+  editorFieldDiv.classList.add("editor-field");
 
-  const savedLevels = JSON.parse(localStorage.getItem("levels") || "{}");
-  const sortedLevels = Object.entries(savedLevels).sort(
-    ([keyA], [keyB]) => Number(keyA) - Number(keyB)
-  );
-  for (const [, levelData] of sortedLevels) {
-    optionListDiv.appendChild(createOption(levelData, optionListDiv));
-  }
-  updateOrderButtons(optionListDiv);
+  editorFieldDiv.appendChild(createLevelListContainerDiv());
+  editorFieldDiv.appendChild(document.createElement("p")).textContent = "b";
+
+  // const savedLevels = JSON.parse(localStorage.getItem("levels") || "{}");
+  // const sortedLevels = Object.entries(savedLevels).sort(
+  //   ([keyA], [keyB]) => Number(keyA) - Number(keyB)
+  // );
+  // for (const [, levelData] of sortedLevels) {
+  //   optionListDiv.appendChild(createOption(levelData, optionListDiv));
+  // }
+  // updateOrderButtons(optionListDiv);
   
-  const addButton = document.createElement("button");
-  addButton.textContent = "Add";
+  // const addButton = document.createElement("button");
+  // addButton.textContent = "Add";
 
-  addButton.addEventListener("click", () => {
-    const newOption = createOption({}, optionListDiv);
-    optionListDiv.appendChild(newOption);
-    updateOrderButtons(optionListDiv);
-  });
+  // addButton.addEventListener("click", () => {
+  //   const newOption = createOption({}, optionListDiv);
+  //   optionListDiv.appendChild(newOption);
+  //   updateOrderButtons(optionListDiv);
+  // });
 
-  const applyButton = document.createElement("button");
-  applyButton.textContent = "Apply";
-  applyButton.addEventListener("click", async () => {
-    const levels = {};
+  // const applyButton = document.createElement("button");
+  // applyButton.textContent = "Apply";
+  // applyButton.addEventListener("click", async () => {
+  //   const levels = {};
 
-    try {
-      const options = optionListDiv.querySelectorAll(".option");
-      for (const [index, option] of options.entries()) {
-        const labelInput = option.querySelector('[data-field="label"]');
-        const imageInput = option.querySelector('[data-field="image"]');
-        const audioInput = option.querySelector('[data-field="audio"]');
-        const colorInput = option.querySelector('[data-field="color"]');
-        const imageModeInput = option.querySelector('[data-field="imageMode"]');
+  //   try {
+  //     const options = optionListDiv.querySelectorAll(".option");
+  //     for (const [index, option] of options.entries()) {
+  //       const labelInput = option.querySelector('[data-field="label"]');
+  //       const imageInput = option.querySelector('[data-field="image"]');
+  //       const audioInput = option.querySelector('[data-field="audio"]');
+  //       const colorInput = option.querySelector('[data-field="color"]');
+  //       const imageModeInput = option.querySelector('[data-field="imageMode"]');
 
-        const key = String(index + 1);
-        const label = labelInput.value.trim() || key;
+  //       const key = String(index + 1);
+  //       const label = labelInput.value.trim() || key;
 
-        const level = {
-          label,
-          color: colorInput.value,
-          imageMode: imageModeInput.value
-        };
+  //       const level = {
+  //         label,
+  //         color: colorInput.value,
+  //         imageMode: imageModeInput.value
+  //       };
 
-        if (imageInput.files[0]) {
-          level.image = await readFileAsDataUrl(imageInput.files[0]);
-        } else if (option.savedImage) {
-          level.image = option.savedImage;
-        }
-        if (audioInput.files[0]) {
-          level.audio = await readFileAsDataUrl(audioInput.files[0]);
-        } else if (option.savedAudio) {
-          level.audio = option.savedAudio;
-        }
-        option.savedImage = level.image || null;
-        option.savedAudio = level.audio || null;
-        levels[key] = level;
-      }
+  //       if (imageInput.files[0]) {
+  //         level.image = await readFileAsDataUrl(imageInput.files[0]);
+  //       } else if (option.savedImage) {
+  //         level.image = option.savedImage;
+  //       }
+  //       if (audioInput.files[0]) {
+  //         level.audio = await readFileAsDataUrl(audioInput.files[0]);
+  //       } else if (option.savedAudio) {
+  //         level.audio = option.savedAudio;
+  //       }
+  //       option.savedImage = level.image || null;
+  //       option.savedAudio = level.audio || null;
+  //       levels[key] = level;
+  //     }
 
-      localStorage.setItem("levels", JSON.stringify(levels));
-      await loadAssets();
-    } catch (error) {
-      console.error("Could not load assets", error);
-    }
-  });
+  //     localStorage.setItem("levels", JSON.stringify(levels));
+  //     await loadAssets();
+  //   } catch (error) {
+  //     console.error("Could not load assets", error);
+  //   }
+  // });
 
-  optionsDiv.appendChild(addButton);
-  optionsDiv.appendChild(applyButton);
-  optionsDiv.appendChild(optionListDiv);
+  // optionsDiv.appendChild(addButton);
+  // optionsDiv.appendChild(applyButton);
+  optionsDiv.appendChild(editorFieldDiv);
 
   return optionsDiv;
+}
+
+function createLevelListContainerDiv() {
+  const levelListContainerDiv = document.createElement("div");
+  levelListContainerDiv.classList.add("level-list-container"); 
+
+  const addLevel = document.createElement("button");
+  addLevel.classList.add("button-40");
+  addLevel.classList.add("add");
+  addLevel.setAttribute("aria-label", "Add new level");
+  addLevel.setAttribute("role", "button");
+  addLevel.textContent = "+";
+
+  levelListContainerDiv.appendChild(addLevel);
+
+  return levelListContainerDiv;
+}
+
+function createLevelListDiv() {
+  const levelListDiv = document.createElement("div");
+  levelListDiv.classList.add("level-list");
+  levelListDiv.setAttribute("aria-label", "Level list");
+  levelListDiv.setAttribute("role", "list");
+
+  return levelListDiv;
 }
 
 function updateOrderButtons(optionListDiv) {
