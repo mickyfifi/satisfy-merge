@@ -27,6 +27,21 @@ export default {
         test: /\.(png|svg|jpg|jpeg|gif)$/i,
         type: "asset/resource",
       },
+      {
+        test: /\.(woff2?|ttf|otf)$/i,
+        type: "asset/resource",
+      },
+      {
+        test: /\.(wav|mp3|ogg)$/i,
+        type: "asset/resource",
+      },
     ],
+  },
+   resolve: {
+    alias: {
+      toolkit: path.resolve("src/toolkit"),
+      globals: path.resolve("src/globals.js"),
+      satisfyMerger: path.resolve("src/satisfyMerger"),
+    },
   },
 };

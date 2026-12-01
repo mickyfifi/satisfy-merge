@@ -1,3 +1,341 @@
+@font-face {
+  font-family: "tex-gyre-heros-bold-italic";
+  src: url("./assets/fonts/texgyreheros-bolditalic.otf");
+}
+
+@font-face {
+  font-family: "radlush-medium";
+  src: url("./assets/fonts/radlush-medium.ttf");
+}
+
+html,
 body {
-    background-color: rgb(184, 236, 234);
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #1b1b1b;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+
+.canvas-stage {
+  align-self: flex-start;
+  transform-origin: top left;
+}
+
+.canvas-stage canvas {
+  display: block;
+}
+
+span {
+  color: white;
+}
+
+.options {
+  position: fixed;
+  top: 50%;
+  left: 0%;
+  transform: translate(0%, -50%);
+  background-color: white;
+  width: min(1080px, 100vw);
+  max-height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  font-size: 40px;
+  box-sizing: border-box;
+  padding: 80px 100px;
+}
+
+.options button {
+  font-size: 40px;
+  padding: 10px 20px;
+  margin: 10px;
+  margin-bottom: 50px;
+}
+
+.options h2 {
+  margin: 20px;
+}
+
+.option input {
+  font-size: 40px;
+  border: 0px;
+  min-width: 0;
+}
+
+.options input[type="text"] {
+  font-size: 44px;
+  width: 100%;
+  min-height: 72px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  max-height: 800px;
+  box-sizing: border-box;
+  padding: 20px 0px;
+}
+
+.option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(5, minmax(64px, auto));
+  gap: 12px;
+  width: 100%;
+  font-size: 40px;
+  box-sizing: border-box;
+  border: 1px solid black;
+  padding: 16px;
+  align-items: center;
+  cursor: grab;
+}
+
+.option input[type="file"] {
+  width: 100%;
+  min-height: 72px;
+  font-size: 26px;
+}
+
+.option input[type="file"]::file-selector-button {
+  font-size: 26px;
+  padding: 12px 16px;
+  margin-right: 12px;
+}
+
+.item-preview-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.option .item-preview {
+  display: block;
+  width: 160px;
+  height: 160px;
+  max-width: 100%;
+}
+
+.option button {
+  font-size: 30px;
+  padding: 10px 20px;
+  height: 100%;
+}
+
+.custom-color-picker,
+.custom-dropdown {
+  position: relative;
+  min-width: 0;
+}
+
+.custom-control-value {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.option .color-picker-trigger,
+.option .custom-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  height: auto;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #777;
+  border-radius: 8px;
+  background: white;
+  color: #222;
+  font-size: 22px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.color-picker-swatch {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border: 1px solid #777;
+  border-radius: 6px;
+}
+
+.color-picker-value {
+  flex: 1;
+  font-family: monospace;
+}
+
+.color-picker-popover,
+.custom-dropdown-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(320px, 90vw);
+  padding: 14px;
+  box-sizing: border-box;
+  border: 1px solid #555;
+  border-radius: 10px;
+  background: #242424;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 28%);
+}
+
+.color-picker-area {
+  position: relative;
+  height: 180px;
+  border-radius: 6px;
+  background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.color-picker-hue {
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 14px 0;
+  accent-color: #8daeff;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+
+.color-picker-hex {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border: 1px solid #666;
+  border-radius: 6px;
+  background: #151515;
+  color: white;
+  font: 18px monospace;
+  text-transform: uppercase;
+}
+
+.custom-dropdown-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 6px;
+}
+
+.custom-dropdown-menu[hidden],
+.color-picker-popover[hidden] {
+  display: none;
+}
+
+.option .custom-dropdown-option {
+  width: 100%;
+  min-height: 48px;
+  height: auto;
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: white;
+  font-size: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option .custom-dropdown-option:hover,
+.option .custom-dropdown-option[aria-selected="true"] {
+  background: #414b61;
+}
+
+.input-popup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: rgb(0 0 0 / 65%);
+  font-family: Arial, sans-serif;
+}
+
+.input-popup {
+  width: min(100%, 520px);
+  padding: 32px;
+  box-sizing: border-box;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 16px;
+  background: #242424;
+  color: white;
+  box-shadow: 0 20px 70px rgb(0 0 0 / 45%);
+}
+
+.input-popup h2 {
+  margin: 0 0 24px;
+  font-size: 28px;
+}
+
+.input-popup-field {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  border: 1px solid #666;
+  border-radius: 8px;
+  outline: none;
+  background: #151515;
+  color: white;
+  font-size: 18px;
+}
+
+.input-popup-field:focus {
+  border-color: #8daeff;
+  box-shadow: 0 0 0 3px rgb(141 174 255 / 20%);
+}
+
+.input-popup-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.input-popup-actions button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.input-popup-cancel {
+  background: #444;
+  color: white;
+}
+
+.input-popup-submit {
+  background: #8daeff;
+  color: #111;
+  font-weight: 700;
 }
