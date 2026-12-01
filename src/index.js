@@ -2,14 +2,12 @@ import './styles.css';
 import 'material-icons/iconfont/material-icons.css';
 import p5 from "p5";
 import Matter from "matter-js";
-import { globals } from "globals";
-import FixedPosition from "toolkit/elements/FixedPosition.js";
-import TextSpan from "toolkit/elements/TextSpan.js";
 import { getRectOfCanvas, getRandomInt } from "toolkit/system/Helper.js";
-import Ground from "./satisfyMerger/Ground.js";
+import Rectangle from "./satisfyMerger/Grounds/Rectangle.js";
+import Circle from "./satisfyMerger/Grounds/Circle.js";
 import Item from "./satisfyMerger/Item.js";
 import AssetManager from "toolkit/system/AssetManager.js";
-import { getAssetManager } from './globals.js';
+import { globals, getAssetManager } from './globals.js';
 import { createOptionsDiv, loadAssets } from './optionsLevel.js';
 
 // Keep p5 from treating bundled library symbols as sketch declarations.
@@ -172,7 +170,7 @@ const sketch = (p) => {
 
     const controls = [
       { label: "Settings", materialIcon: "settings", action: toggleOptions },
-      { label: "Levels", materialIcon: "tune", action: startRain },
+      { label: "Levels", materialIcon: "tune", action: toggleOptions },
       { label: "Play", icon: "+", materialIcon: "play_arrow",  action: () => createLevelOneItem(canvas_width / 2, 100), primary: true },
       { label: "Stop rain", materialIcon: "play_arrow", action: () => { isRaining = false; } },
       { label: "Set level limit", materialIcon: "play_arrow", action: setLevelLimit }
@@ -226,7 +224,7 @@ const sketch = (p) => {
     engine = Matter.Engine.create();
     engine.gravity.y = 0.85;
     globals.engine = engine;
-    ground = new Ground({ x: canvas_width / 2, y: canvas_height / 2 });
+    ground = new Circle({ x: canvas_width / 2, y: canvas_height / 2 });
     createBottomNav();
 
     // Detect circle collisions

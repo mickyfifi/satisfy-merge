@@ -3,7 +3,7 @@ import { getAssetManager } from "globals";
 export function createOptionsDiv() {
   const optionsDiv = document.createElement("div");
   optionsDiv.classList.add("options");
-  optionsDiv.appendChild(document.createElement("h2")).textContent = "Options";
+  optionsDiv.appendChild(document.createElement("h2")).textContent = "Levels";
 
   const optionListDiv = document.createElement("div");
   optionListDiv.classList.add("option-list");

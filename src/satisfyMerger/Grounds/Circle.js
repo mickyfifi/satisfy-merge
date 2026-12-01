@@ -1,7 +1,7 @@
 import { globals, getP5 } from "globals";
 import Matter from "matter-js";
 
-export default class Ground {
+export default class Circle {
   constructor(options = {}) {
     this.engine = globals.engine;
     this.options = {
@@ -11,6 +11,7 @@ export default class Ground {
       thickness: 7,
       segments: 96,
       gapFraction: 0.1,
+      color: [190, 170, 85],
       ...options,
     };
 
@@ -45,11 +46,11 @@ export default class Ground {
 
   display() {
     const p = getP5();
-    const { x, y, radius, thickness } = this.options;
+    const { x, y, radius, thickness, color } = this.options;
 
     p.push();
     p.noFill();
-    p.stroke(190, 170, 85);
+    p.stroke(color);
     p.strokeWeight(thickness);
     p.beginShape();
 
