@@ -8,7 +8,7 @@ import Circle from "./satisfyMerger/Grounds/Circle.js";
 import Item from "./satisfyMerger/Item.js";
 import AssetManager from "toolkit/system/AssetManager.js";
 import { globals, getAssetManager } from './globals.js';
-import { createOptionsDiv, loadAssets } from './optionsLevel.js';
+import { createLevelSettingsDiv, loadAssets } from './levelSettings.js';
 
 // Keep p5 from treating bundled library symbols as sketch declarations.
 p5.disableSketchChecker = true;
@@ -135,14 +135,18 @@ const sketch = (p) => {
     items.push(new Item(x, y, level, image, color, imageMode));
   }
 
-  function toggleOptions() {
-    const existingOptions = document.querySelector(".options");
-    if (existingOptions) {
-      existingOptions.remove();
+  function toggleElement(selector, createElementCallback) {
+    const existingElement = document.querySelector(selector);
+    if (existingElement) {
+      existingElement.remove();
       return;
     }
 
-    document.body.appendChild(createOptionsDiv());
+    stage.appendChild(createElementCallback());
+  }
+
+  function toggleLevelSettings() {
+    toggleElement(".level-settings", createLevelSettingsDiv);
   }
 
   function startRain() {
@@ -169,8 +173,8 @@ const sketch = (p) => {
     nav.setAttribute("aria-label", "Game controls");
 
     const controls = [
-      { label: "Settings", materialIcon: "settings", action: toggleOptions },
-      { label: "Levels", materialIcon: "tune", action: toggleOptions },
+      { label: "Settings", materialIcon: "settings", action: startRain },
+      { label: "Levels", materialIcon: "tune", action: toggleLevelSettings },
       { label: "Play", icon: "+", materialIcon: "play_arrow",  action: startRain, primary: true },
       { label: "Stop rain", materialIcon: "play_arrow", action: () => { isRaining = false; } },
       { label: "Set level limit", materialIcon: "play_arrow", action: setLevelLimit }
@@ -215,8 +219,8 @@ const sketch = (p) => {
 
     rectCanvas = getRectOfCanvas();
 
-    console.log(getMaxScreenSize());
-    console.log(`Inner width: ${window.innerWidth}, Inner height: ${window.innerHeight}`);
+    // console.log(getMaxScreenSize());
+    // console.log(`Inner width: ${window.innerWidth}, Inner height: ${window.innerHeight}`);
 
     globals.assetManager = new AssetManager();
     await loadAssets();
@@ -276,7 +280,7 @@ const sketch = (p) => {
   */
 
   p.mousePressed = (event) => {
-    if (document.querySelector(".options, .input-popup-overlay")) return;
+    if (document.querySelector(".level-settings, .input-popup-overlay")) return;
     if (!Number.isFinite(event?.clientX) || !Number.isFinite(event?.clientY)) return;
 
     const nav = stage.querySelector(".bottom-nav");
@@ -320,7 +324,7 @@ const sketch = (p) => {
     }
 
     if (p.key === 'o' || p.key === 'O') {
-      toggleOptions();
+      toggleLevelSettings();
     }
 
     if (p.key === 'l' || p.key === 'L') {
@@ -452,6 +456,19 @@ const sketch = (p) => {
         width = height * aspectRatio;
     }
 
+    if (!isMobileScreen()) {
+
+      if (width > windowWidth - 20 && width <= windowWidth) {
+        width = windowWidth - 20;
+      }
+
+      if (height > windowHeight - 20 && height <= windowHeight) {
+        height = windowHeight - 20;
+      }
+
+    }
+
+    
     return {
         width: Math.floor(width),
         height: Math.floor(height)

@@ -1,109 +1,105 @@
 import { getAssetManager } from "globals";
 
-export function createOptionsDiv() {
-  const optionsDiv = document.createElement("div");
-  optionsDiv.classList.add("options");
-  optionsDiv.appendChild(document.createElement("h2")).textContent = "Levels";
-
-  const editorFieldDiv = document.createElement("div");
-  editorFieldDiv.classList.add("editor-field");
-
-  editorFieldDiv.appendChild(createLevelListContainerDiv());
-  editorFieldDiv.appendChild(document.createElement("p")).textContent = "b";
-
-  // const savedLevels = JSON.parse(localStorage.getItem("levels") || "{}");
-  // const sortedLevels = Object.entries(savedLevels).sort(
-  //   ([keyA], [keyB]) => Number(keyA) - Number(keyB)
-  // );
-  // for (const [, levelData] of sortedLevels) {
-  //   optionListDiv.appendChild(createOption(levelData, optionListDiv));
-  // }
-  // updateOrderButtons(optionListDiv);
+export function createLevelSettingsDiv() {
+  const levelSettingsDiv = document.createElement("div");
+  levelSettingsDiv.classList.add("level-settings");
   
-  // const addButton = document.createElement("button");
-  // addButton.textContent = "Add";
+  levelSettingsDiv.appendChild(createMainTab());
 
-  // addButton.addEventListener("click", () => {
-  //   const newOption = createOption({}, optionListDiv);
-  //   optionListDiv.appendChild(newOption);
-  //   updateOrderButtons(optionListDiv);
-  // });
-
-  // const applyButton = document.createElement("button");
-  // applyButton.textContent = "Apply";
-  // applyButton.addEventListener("click", async () => {
-  //   const levels = {};
-
-  //   try {
-  //     const options = optionListDiv.querySelectorAll(".option");
-  //     for (const [index, option] of options.entries()) {
-  //       const labelInput = option.querySelector('[data-field="label"]');
-  //       const imageInput = option.querySelector('[data-field="image"]');
-  //       const audioInput = option.querySelector('[data-field="audio"]');
-  //       const colorInput = option.querySelector('[data-field="color"]');
-  //       const imageModeInput = option.querySelector('[data-field="imageMode"]');
-
-  //       const key = String(index + 1);
-  //       const label = labelInput.value.trim() || key;
-
-  //       const level = {
-  //         label,
-  //         color: colorInput.value,
-  //         imageMode: imageModeInput.value
-  //       };
-
-  //       if (imageInput.files[0]) {
-  //         level.image = await readFileAsDataUrl(imageInput.files[0]);
-  //       } else if (option.savedImage) {
-  //         level.image = option.savedImage;
-  //       }
-  //       if (audioInput.files[0]) {
-  //         level.audio = await readFileAsDataUrl(audioInput.files[0]);
-  //       } else if (option.savedAudio) {
-  //         level.audio = option.savedAudio;
-  //       }
-  //       option.savedImage = level.image || null;
-  //       option.savedAudio = level.audio || null;
-  //       levels[key] = level;
-  //     }
-
-  //     localStorage.setItem("levels", JSON.stringify(levels));
-  //     await loadAssets();
-  //   } catch (error) {
-  //     console.error("Could not load assets", error);
-  //   }
-  // });
-
-  // optionsDiv.appendChild(addButton);
-  // optionsDiv.appendChild(applyButton);
-  optionsDiv.appendChild(editorFieldDiv);
-
-  return optionsDiv;
+  return levelSettingsDiv;
 }
 
-function createLevelListContainerDiv() {
-  const levelListContainerDiv = document.createElement("div");
-  levelListContainerDiv.classList.add("level-list-container"); 
+function createMainTab() {
+  const mainTab = document.createElement("div");
+  mainTab.classList.add("main");
 
-  const addLevel = document.createElement("button");
-  addLevel.classList.add("button-40");
-  addLevel.classList.add("add");
-  addLevel.setAttribute("aria-label", "Add new level");
-  addLevel.setAttribute("role", "button");
-  addLevel.textContent = "+";
+  mainTab.appendChild(document.createElement("h2")).textContent = "Levels";
 
-  levelListContainerDiv.appendChild(addLevel);
+  const buttonsDiv = document.createElement("div");
 
-  return levelListContainerDiv;
+  buttonsDiv.classList.add("buttons");
+
+  const buttonAdd = document.createElement("button");
+  buttonAdd.classList.add("btn-1");
+  buttonAdd.style.backgroundColor = "#6bcdf0";
+  buttonAdd.textContent = "Add";
+  buttonsDiv.appendChild(buttonAdd);
+
+  const buttonClose = document.createElement("button");
+  buttonClose.classList.add("btn-1");
+  buttonClose.style.backgroundColor = "#6bcdf0";
+  buttonClose.textContent = "Close";
+  buttonClose.addEventListener("click", () => {
+    mainTab.remove();
+  });
+
+  buttonsDiv.appendChild(buttonClose);
+
+  mainTab.appendChild(createLevelList(
+    {
+      "1": {label: "Level 1"},
+      "2": {label: "Level 2"}
+  }));
+
+  mainTab.appendChild(buttonsDiv);
+
+  return mainTab;
+
 }
 
-function createLevelListDiv() {
-  const levelListDiv = document.createElement("div");
-  levelListDiv.classList.add("level-list");
-  levelListDiv.setAttribute("aria-label", "Level list");
-  levelListDiv.setAttribute("role", "list");
+function createLevelList(levels) {
+  const levelList = document.createElement("ol");
+  levelList.classList.add("level-list"); 
 
-  return levelListDiv;
+  for (const [level, data] of Object.entries(levels)) {
+    const item = document.createElement("li");
+
+    const container = document.createElement("div");
+
+    const displayContainer = document.createElement("div");
+    displayContainer.textContent = `test`;
+
+    const buttons = document.createElement("div");
+    buttons.classList.add("buttons");
+    
+    const buttonRemove = document.createElement("button");
+    buttonRemove.classList.add("btn-1");
+
+    const iTagRemove = document.createElement("i");
+    iTagRemove.className = "material-icons";
+    iTagRemove.textContent = "delete";
+    iTagRemove.style.fontSize = "16px";
+    buttonRemove.appendChild(iTagRemove);
+
+    const buttonEdit = document.createElement("button");
+    buttonEdit.classList.add("btn-1");
+
+    const iTagEdit = document.createElement("i");
+    iTagEdit.className = "material-icons";
+    iTagEdit.textContent = "edit";
+    iTagEdit.style.fontSize = "16px";
+    buttonEdit.appendChild(iTagEdit);
+
+    buttons.append(buttonEdit, buttonRemove);
+  
+    container.append(displayContainer, buttons);
+
+    item.appendChild(container);
+
+    levelList.appendChild(item);
+    
+  }
+
+  // const addLevel = document.createElement("button");
+  // addLevel.classList.add("button-40");
+  // addLevel.classList.add("add");
+  // addLevel.setAttribute("aria-label", "Add new level");
+  // addLevel.setAttribute("role", "button");
+  // addLevel.textContent = "+";
+
+  // levelListContainerDiv.appendChild(addLevel);
+
+  return levelList;
 }
 
 function updateOrderButtons(optionListDiv) {
