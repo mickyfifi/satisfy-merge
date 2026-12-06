@@ -170,7 +170,7 @@ const sketch = (p) => {
   function createBottomNav() {
     const nav = document.createElement("nav");
     nav.className = "bottom-nav";
-    nav.setAttribute("aria-label", "Game controls");
+    nav.setAttribute("aria-label", "Bottom Nav");
 
     const controls = [
       { label: "Settings", materialIcon: "settings", action: startRain },
