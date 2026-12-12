@@ -2,30 +2,56 @@ import 'material-icons/iconfont/material-icons.css';
 import { getAssetManager } from "globals";
 import { getRandomInt } from 'toolkit/system/Helper';
 
-export function createLevelSettingsDiv() {
+export function createLevelSettingsDiv(levels, applyCallback = (newLevels) => {}) {
   const levelSettingsDiv = document.createElement("div");
   levelSettingsDiv.classList.add("level-settings");
 
-  const mainTab = createMainTab();
+  const mainTab = createMainTab({}, levelSettingsDiv);
   
   mainTab.buttonClose.addEventListener("click", () => {
     levelSettingsDiv.remove();
   });
 
-  // levelSettingsDiv.appendChild(mainTab.tab);
+  levelSettingsDiv.appendChild(mainTab.tab);
 
-  const editorTab = createLevelEditorTab(1, null);
-
-  levelSettingsDiv.appendChild(editorTab.main);
-
-  return levelSettingsDiv;
+  return {
+    'main': levelSettingsDiv
+  };
 }
 
-function createMainTab() {
+function createMainTab(levels, parentTab) {
+  const draft = { ...levels }
   const mainTab = document.createElement("div");
   mainTab.classList.add("main");
 
   mainTab.appendChild(document.createElement("h2")).textContent = "Levels";
+
+  let levelListDiv = null;
+  let addCallback = null;
+  let editCallback = null;
+
+  addCallback = (order, newLevel) => {
+    draft[order] = newLevel;
+    const newLevelListDiv = createLevelList(draft, editCallback);
+    mainTab.replaceChild(newLevelListDiv.main, levelListDiv.main);
+
+    levelListDiv = newLevelListDiv;
+
+    mainTab.style.display = 'flex';
+  };
+
+  editCallback = (order, level) => {
+    mainTab.style.display = 'none';
+    const editorTab = createLevelEditorTab(order, level, addCallback);
+    editorTab.buttonClose.addEventListener('click', () => {
+      mainTab.style.display = 'flex';
+    });
+    parentTab.appendChild(editorTab.main);
+  };
+
+  levelListDiv = createLevelList(draft, editCallback);
+
+  mainTab.appendChild(levelListDiv.main);
 
   const buttonsDiv = document.createElement("div");
 
@@ -35,12 +61,22 @@ function createMainTab() {
   buttonAdd.classList.add("btn-1");
   buttonAdd.style.backgroundColor = "#6bcdf0";
   buttonAdd.textContent = "Add";
+  
+
+  buttonAdd.addEventListener('click', () => {
+    mainTab.style.display = 'none';
+    const editorTab = createLevelEditorTab(String(Object.keys(draft).length + 1), null, addCallback);
+    editorTab.buttonClose.addEventListener('click', () => {
+      mainTab.style.display = 'flex';
+    });
+    parentTab.appendChild(editorTab.main);
+  });
   buttonsDiv.appendChild(buttonAdd);
 
   const buttonApply = document.createElement("button");
   buttonApply.classList.add("btn-1");
   buttonApply.style.backgroundColor = "#6bcdf0";
-  buttonApply.textContent = "Apply";
+  buttonApply.textContent = "Save";
   buttonsDiv.appendChild(buttonApply);
 
   const buttonClose = document.createElement("button");
@@ -54,12 +90,6 @@ function createMainTab() {
 
   buttonsDiv.appendChild(buttonClose);
 
-  mainTab.appendChild(createLevelList(
-    {
-      "1": {label: "Level 1"},
-      "2": {label: "Level 2"}
-  }));
-
   mainTab.appendChild(buttonsDiv);
 
   return {
@@ -69,27 +99,27 @@ function createMainTab() {
 
 }
 
-function createLevelList(levels) {
+function createLevelList(levels, editCallback = (order, level) => {}) {
   const levelList = document.createElement("ol");
   levelList.classList.add("level-list"); 
 
-  for (const [level, data] of Object.entries(levels)) {
+  for (const [order, level] of Object.entries(levels)) {
     const item = document.createElement("li");
 
     const container = document.createElement("div");
 
     const displayContainer = document.createElement("div");
-    displayContainer.textContent = `test`;
+    displayContainer.textContent = `${level.label}`;
 
     const buttons = document.createElement("div");
     buttons.classList.add("buttons");
     
     const buttonRemove = document.createElement("button");
     buttonRemove.classList.add("btn-1");
-    buttonRemove.onclick = () => {
+    buttonRemove.addEventListener('click', () => {
       item.remove();
-      delete levels[level];
-    };
+      delete levels[order];
+    })
 
     const iTagRemove = document.createElement("i");
     iTagRemove.className = "material-icons";
@@ -99,6 +129,9 @@ function createLevelList(levels) {
 
     const buttonEdit = document.createElement("button");
     buttonEdit.classList.add("btn-1");
+    buttonEdit.addEventListener('click', () => {
+      editCallback(order, level);
+    });
 
     const iTagEdit = document.createElement("i");
     iTagEdit.className = "material-icons";
@@ -116,7 +149,9 @@ function createLevelList(levels) {
     
   }
 
-  return levelList;
+  return {
+    'main': levelList
+  };
 }
 
 
@@ -423,7 +458,7 @@ function createLevelEditorTab(order, level, applyCallback = () => {}) {
 
   buttonApply.addEventListener("click", () => {
     const savedLevel = level && typeof level === "object" ? level : {};
-    savedLevel.label = labelFieldInput.value;
+    savedLevel.label = labelFieldInput.value ? labelFieldInput.value : '';
     savedLevel.color = colorFieldPicker.value;
     savedLevel.imageMode = imageModeDropdown.value;
     if (draft.image) savedLevel.image = draft.image;
@@ -431,7 +466,7 @@ function createLevelEditorTab(order, level, applyCallback = () => {}) {
     if (draft.audio) savedLevel.audio = draft.audio;
     else delete savedLevel.audio;
 
-    applyCallback(savedLevel);
+    applyCallback(order, savedLevel);
     levelEditor.remove();
   });
 
@@ -444,6 +479,7 @@ function createLevelEditorTab(order, level, applyCallback = () => {}) {
   else updatePreview();
 
   return {
+    "buttonClose": buttonClose,
     "main": levelEditor,
     "order": order,
     "oldLevel": level

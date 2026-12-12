@@ -17,6 +17,7 @@ let canvas_width = 1080;
 let canvas_height = 1920;
 
 let canvas, rectCanvas, stage;
+let levels = {};
 let engine, ground;
 let items = [];
 let pendingMerges = [];
@@ -147,7 +148,16 @@ const sketch = (p) => {
   }
 
   function toggleLevelSettings() {
-    toggleElement(".level-settings", createLevelSettingsDiv);
+    const applyCallback = (newLevels) => {
+      levels = newLevels;
+    };
+
+    const createLevelSettingsDivCallback = () => {
+      const aLevels = localStorage.getItem('levels');
+      return createLevelSettingsDiv(aLevels, applyCallback).main;
+    };
+
+    toggleElement(".level-settings", createLevelSettingsDivCallback);
   }
 
   function startRain() {
