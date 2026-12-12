@@ -14,7 +14,7 @@ export function createLevelSettingsDiv() {
 
   // levelSettingsDiv.appendChild(mainTab.tab);
 
-  const editorTab = createLevelEditorTab(1, {'label': 'label 1'});
+  const editorTab = createLevelEditorTab(1, null);
 
   levelSettingsDiv.appendChild(editorTab.main);
 
@@ -120,9 +120,11 @@ function createLevelList(levels) {
 }
 
 
-function createLevelEditorTab(order, level) {
-
+function createLevelEditorTab(order, level, applyCallback = () => {}) {
+  const initialLevel = level && typeof level === "object" ? level : {};
+  const draft = { ...initialLevel };
   let previewImage = null;
+  let previewAudio = null;
 
   const levelEditor = document.createElement("div");
   levelEditor.classList.add("level-editor");
@@ -134,17 +136,21 @@ function createLevelEditorTab(order, level) {
   iconsDiv.classList.add("icons");
 
   const orderText = document.createElement('div');
-  orderText.textContent = order;
+  orderText.textContent = String(order);
 
   const audioIcon = document.createElement('i');
   audioIcon.className = "material-icons";
   audioIcon.textContent = "volume_up";
   audioIcon.style.fontSize = "18px";
+  audioIcon.setAttribute("aria-label", "Audio available");
+  audioIcon.style.display = draft.audio ? 'block' : 'none';
 
   iconsDiv.append(orderText, audioIcon);
 
   const itemPreview = document.createElement("canvas");
   itemPreview.classList.add("item-preview");
+  itemPreview.width = 160;
+  itemPreview.height = 160;
   itemPreview.setAttribute("aria-label", "Item preview");
 
   const thirdDummy = document.createElement('div');
@@ -169,7 +175,8 @@ function createLevelEditorTab(order, level) {
   const labelFieldInput = document.createElement('input');
   labelFieldInput.type = "text";
   labelFieldInput.className = "ui-input";
-  labelFieldInput.value = level && 'label' in level ? level.label : '';
+  labelFieldInput.dataset.field = "label";
+  labelFieldInput.value = initialLevel.label ?? '';
 
   const labelInputPlaceholders = ['TurboBounce', 'Squishy Ball', 'Round and Round', 'Mystic Globe', 'Nova Sphere', 'Thunder Orb', 'Gravity Ball', 'Fireball', 'Beautiful Memory', 'Happy Pill', 'Last Level', 'Rookie']
 
@@ -195,6 +202,8 @@ function createLevelEditorTab(order, level) {
   const imageFieldRemoveBtn = document.createElement('button');
   imageFieldRemoveBtn.textContent = 'Remove Image';
   imageFieldRemoveBtn.className = "btn-red";
+  imageFieldRemoveBtn.type = "button";
+  imageFieldRemoveBtn.style.display = draft.image ? 'block' : 'none';
 
   imageField.append(imageFieldLabel, imageFieldInput, imageFieldRemoveBtn);
 
@@ -215,15 +224,19 @@ function createLevelEditorTab(order, level) {
   audioFieldInput.accept = "audio/*";
 
   const audioFieldButtons = document.createElement('div');
+  audioFieldButtons.className = "audio-field-buttons";
   audioFieldButtons.style.display = 'grid';
   audioFieldButtons.style.gridTemplateColumns = '1fr 1fr';
   audioFieldButtons.style.columnGap = '4px';
+  audioFieldButtons.style.display = draft.audio ? 'grid' : 'none';
 
   const audioFieldPlayBtn = document.createElement('button');
+  audioFieldPlayBtn.type = "button";
   audioFieldPlayBtn.classList.add('btn-custom1');
   audioFieldPlayBtn.textContent = 'Play';
 
   const audioFieldRemoveBtn = document.createElement('button');
+  audioFieldRemoveBtn.type = "button";
   audioFieldRemoveBtn.classList.add('btn-red');
   audioFieldRemoveBtn.textContent = 'Remove';
 
@@ -242,8 +255,10 @@ function createLevelEditorTab(order, level) {
 
   const colorFieldPicker = document.createElement('input');
   colorFieldPicker.type = 'color';
+  colorFieldPicker.dataset.field = "color";
   colorFieldPicker.classList.add('btn-custom1');
   colorFieldPicker.style.padding = '4px';
+  colorFieldPicker.value = /^#[\da-f]{6}$/i.test(draft.color || "") ? draft.color : "#64B4FF";
 
   colorField.append(colorFieldLabel, colorFieldPicker);
 
@@ -252,11 +267,13 @@ function createLevelEditorTab(order, level) {
   // Image mode field
 
   const imageModeField = document.createElement('div');
+  imageModeField.className = "field";
 
   const imageModeFieldLabel = document.createElement('div');
   imageModeFieldLabel.textContent = 'Image Mode';
 
   const imageModeDropdown = document.createElement('select');
+  imageModeDropdown.dataset.field = "imageMode";
   imageModeDropdown.classList.add('dropdown-custom1');
 
   const imageModeValues = {
@@ -270,6 +287,7 @@ function createLevelEditorTab(order, level) {
     option.textContent = value;
     imageModeDropdown.appendChild(option);
   }
+  imageModeDropdown.value = draft.imageMode === "crop" ? "crop" : "fit";
 
   imageModeField.append(imageModeFieldLabel, imageModeDropdown);
 
@@ -286,11 +304,13 @@ function createLevelEditorTab(order, level) {
 
   const buttonApply = document.createElement("button");
   buttonApply.classList.add("btn-1");
+  buttonApply.type = "button";
   buttonApply.style.backgroundColor = "#8cf6a8";
   buttonApply.textContent = "Apply";
 
   const buttonClose = document.createElement("button");
   buttonClose.classList.add("btn-1");
+  buttonClose.type = "button";
   buttonClose.style.backgroundColor = "#f2c4c4";
   buttonClose.textContent = "Close";
 
@@ -298,10 +318,135 @@ function createLevelEditorTab(order, level) {
 
   levelEditor.appendChild(confirmationButtons);
 
+  const updatePreview = () => drawItemPreview(
+    itemPreview,
+    previewImage,
+    colorFieldPicker.value,
+    imageModeDropdown.value
+  );
+
+  const loadPreviewImage = (source) => {
+    if (!source) {
+      previewImage = null;
+      updatePreview();
+      return;
+    }
+
+    const imagePreview = new Image();
+    imagePreview.onload = () => {
+      previewImage = imagePreview;
+      updatePreview();
+    };
+    imagePreview.onerror = () => {
+      previewImage = null;
+      updatePreview();
+    };
+    imagePreview.src = source;
+  };
+
+  labelFieldInput.addEventListener("input", () => {
+    draft.label = labelFieldInput.value;
+  });
+
+  imageFieldInput.addEventListener("change", async () => {
+    const file = imageFieldInput.files?.[0];
+    if (!file) return;
+
+    try {
+      const reader = new FileReader();
+      const source = await new Promise((resolve, reject) => {
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+      draft.image = source;
+      imageFieldRemoveBtn.style.display = 'block';
+      loadPreviewImage(source);
+    } catch (error) {
+      console.error("Could not read level image", error);
+    }
+  });
+
+  imageFieldRemoveBtn.addEventListener("click", () => {
+    delete draft.image;
+    imageFieldInput.value = "";
+    imageFieldRemoveBtn.style.display = 'none';
+    previewImage = null;
+    updatePreview();
+  });
+
+  audioFieldInput.addEventListener("change", async () => {
+    const file = audioFieldInput.files?.[0];
+    if (!file) return;
+
+    try {
+      const reader = new FileReader();
+      draft.audio = await new Promise((resolve, reject) => {
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+      audioIcon.style.display = 'block';
+      audioFieldButtons.style.display = 'grid';
+    } catch (error) {
+      console.error("Could not read level audio", error);
+    }
+  });
+
+  audioFieldPlayBtn.addEventListener("click", () => {
+    if (!draft.audio) return;
+    if (previewAudio) previewAudio.pause();
+    previewAudio = new Audio(draft.audio);
+    previewAudio.play().catch((error) => console.error("Could not play level audio", error));
+  });
+
+  audioFieldRemoveBtn.addEventListener("click", () => {
+    delete draft.audio;
+    audioFieldInput.value = "";
+    if (previewAudio) {
+      previewAudio.pause();
+      previewAudio = null;
+    }
+    audioIcon.style.display = 'none';
+    audioFieldButtons.style.display = 'none';
+  });
+
+  colorFieldPicker.addEventListener("input", () => {
+    draft.color = colorFieldPicker.value;
+    updatePreview();
+  });
+
+  imageModeDropdown.addEventListener("change", () => {
+    draft.imageMode = imageModeDropdown.value;
+    updatePreview();
+  });
+
+  buttonApply.addEventListener("click", () => {
+    const savedLevel = level && typeof level === "object" ? level : {};
+    savedLevel.label = labelFieldInput.value;
+    savedLevel.color = colorFieldPicker.value;
+    savedLevel.imageMode = imageModeDropdown.value;
+    if (draft.image) savedLevel.image = draft.image;
+    else delete savedLevel.image;
+    if (draft.audio) savedLevel.audio = draft.audio;
+    else delete savedLevel.audio;
+
+    applyCallback(savedLevel);
+    levelEditor.remove();
+  });
+
+  buttonClose.addEventListener("click", () => {
+    if (previewAudio) previewAudio.pause();
+    levelEditor.remove();
+  });
+
+  if (draft.image) loadPreviewImage(draft.image);
+  else updatePreview();
+
   return {
     "main": levelEditor,
     "order": order,
-    "level": level
+    "oldLevel": level
   }
 }
 

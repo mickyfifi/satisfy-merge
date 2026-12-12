@@ -80,6 +80,7 @@ const sketch = (p) => {
   const rainInterval = 500;
   let isRaining = false;
   let rainElapsed = 0;
+  let primaryPlayIcon = null;
   let currentMergeAudio = null;
   let currentMergeAudioLevel = 0;
   let slowMoUntil = 0;
@@ -117,7 +118,7 @@ const sketch = (p) => {
 
   function stopRainIfLevelLimitReached() {
     if (items.some((item) => item.level >= getLevelLimit())) {
-      isRaining = false;
+      setRainState(false);
     }
   }
 
@@ -150,8 +151,19 @@ const sketch = (p) => {
   }
 
   function startRain() {
-    isRaining = true;
-    rainElapsed = rainInterval;
+    setRainState(!isRaining);
+  }
+
+  function setRainState(isActive) {
+    isRaining = isActive;
+    if (isActive) rainElapsed = rainInterval;
+
+    if (primaryPlayIcon) {
+      primaryPlayIcon.textContent = isActive ? "pause" : "play_arrow";
+      const label = isActive ? "Pause" : "Play";
+      primaryPlayIcon.parentElement.setAttribute("aria-label", label);
+      primaryPlayIcon.parentElement.title = label;
+    }
   }
 
   async function setLevelLimit() {
@@ -173,11 +185,11 @@ const sketch = (p) => {
     nav.setAttribute("aria-label", "Bottom Nav");
 
     const controls = [
-      { label: "Settings", materialIcon: "settings", action: startRain },
+      { label: "Settings", materialIcon: "settings", action: () => {} },
       { label: "Levels", materialIcon: "tune", action: toggleLevelSettings },
-      { label: "Play", icon: "+", materialIcon: "play_arrow",  action: startRain, primary: true },
-      { label: "Stop rain", materialIcon: "play_arrow", action: () => { isRaining = false; } },
-      { label: "Set level limit", materialIcon: "play_arrow", action: setLevelLimit }
+      { label: "Play", icon: "+", materialIcon: "play_arrow", action: startRain, primary: true },
+      { label: "Author", className: "material-icons-outlined", materialIcon: "person", action: () => { window.open('https://github.com/mickyfifi', '_blank', 'noopener,noreferrer'); } },
+      { label: "Message", className: "material-icons-outlined", materialIcon: "mail", action: () => { window.open("mailto:mickyfifiply@gmail.com", "_self"); } }
     ];
 
     for (const control of controls) {
@@ -188,8 +200,9 @@ const sketch = (p) => {
       button.title = control.label;
       if ("materialIcon" in control) {
         const iTag = document.createElement("i");
-        iTag.className = "material-icons";
+        iTag.className = "className" in control ? control.className : "material-icons";
         iTag.textContent = control.materialIcon;
+        if (control.primary) primaryPlayIcon = iTag;
         button.appendChild(iTag);
       } else {
         button.textContent = control.icon;
@@ -315,12 +328,11 @@ const sketch = (p) => {
     }
 
     if (p.key === 'p' || p.key === 'P') {
-      isRaining = true;
-      rainElapsed = rainInterval;
+      setRainState(true);
     }
 
     if (p.key === 's' || p.key === 'S') {
-      isRaining = false;
+      setRainState(false);
     }
 
     if (p.key === 'o' || p.key === 'O') {
